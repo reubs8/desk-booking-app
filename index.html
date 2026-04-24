@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desk Booking</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        <span>DeskBook</span>
+      </div>
+      <nav>
+        <button class="tab-btn active" data-tab="book">Book a Desk</button>
+        <button class="tab-btn" data-tab="manage">My Bookings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- BOOK TAB -->
+    <section id="tab-book" class="tab-panel active">
+      <div class="card">
+        <h2>Reserve Your Desk</h2>
+        <p class="subtitle">Available Monday – Friday · Up to 10 desks per slot</p>
+
+        <form id="booking-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="name">Full Name <span class="req">*</span></label>
+              <input type="text" id="name" placeholder="Jane Smith" required />
+            </div>
+
+            <div class="field">
+              <label for="date">Date <span class="req">*</span></label>
+              <input type="date" id="date" required />
+            </div>
+
+            <div class="field">
+              <label for="timeframe">Time Slot <span class="req">*</span></label>
+              <select id="timeframe" required>
+                <option value="">Select a slot…</option>
+                <option value="morning">Morning (9 AM – 12 PM)</option>
+                <option value="afternoon">Afternoon (1 PM – 5 PM)</option>
+                <option value="full-day">Full Day (9 AM – 5 PM)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="desk-number">Desk Preference</label>
+              <select id="desk-number">
+                <option value="any">Any available desk</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="recurring-section">
+            <label class="toggle-label">
+              <input type="checkbox" id="recurring" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              Recurring booking
+            </label>
+            <div id="recurring-options" class="hidden">
+              <div class="field inline">
+                <label for="recurring-weeks">Repeat for</label>
+                <select id="recurring-weeks">
+                  <option value="2">2 weeks</option>
+                  <option value="3">3 weeks</option>
+                  <option value="4">4 weeks</option>
+                  <option value="6">6 weeks</option>
+                  <option value="8">8 weeks</option>
+                  <option value="12">12 weeks</option>
+                </select>
+                <span class="field-suffix">from selected date</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="availability-preview" class="availability-bar hidden"></div>
+          <div id="form-error" class="error-msg hidden"></div>
+
+          <button type="submit" class="btn-primary">Confirm Booking</button>
+        </form>
+      </div>
+
+      <div id="success-toast" class="toast hidden"></div>
+    </section>
+
+    <!-- MANAGE TAB -->
+    <section id="tab-manage" class="tab-panel hidden">
+      <div class="manage-header">
+        <h2>My Bookings</h2>
+        <div class="manage-controls">
+          <input type="text" id="search-name" placeholder="Filter by name…" />
+          <select id="filter-timeframe">
+            <option value="">All slots</option>
+            <option value="morning">Morning</option>
+            <option value="afternoon">Afternoon</option>
+            <option value="full-day">Full Day</option>
+          </select>
+          <select id="filter-period">
+            <option value="upcoming">Upcoming</option>
+            <option value="past">Past</option>
+            <option value="all">All</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bookings-list"></div>
+      <p id="no-bookings" class="empty-state hidden">No bookings found.</p>
+    </section>
+  </main>
+
+  <!-- CANCEL MODAL -->
+  <div id="cancel-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>Cancel Booking</h3>
+      <p id="cancel-detail"></p>
+      <div class="modal-actions">
+        <button id="cancel-confirm" class="btn-danger">Yes, Cancel</button>
+        <button id="cancel-dismiss" class="btn-secondary">Keep Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
