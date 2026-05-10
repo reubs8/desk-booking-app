@@ -6,7 +6,7 @@
   const load = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
   const save = (data) => localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 
-  const uid = () => Math.random().toString(36).slice(2, 10).toUpperCase();
+  const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(36).padStart(2, '0')).join('').toUpperCase().slice(0, 8);
 
   // ── Date helpers ─────────────────────────────────────────────────────────
   const DAY_NAMES = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -185,6 +185,19 @@
     const isRecur   = recurringEl.checked;
     const recurWeeks = parseInt(recurWeeksEl.value, 10);
 
+    // Recurring weeks cap (prevent DoS via unbounded loop)
+    if (isRecur && (isNaN(recurWeeks) || recurWeeks < 1 || recurWeeks > 52)) {
+      showError('Recurring weeks must be between 1 and 52.');
+      return;
+    }
+
+    // Name length check (prevent localStorage bloat)
+    if (name.length > 100) {
+      markInvalid(nameEl);
+      showError('Name must be 100 characters or fewer.');
+      return;
+    }
+
     // Required field checks
     let hasErr = false;
     if (!name)    { markInvalid(nameEl);      hasErr = true; }
@@ -295,15 +308,15 @@
           <div class="booking-name">${escHtml(b.name)}</div>
           <div class="booking-tags">
             <span class="tag tag-date">📅 ${formatDate(b.date)}</span>
-            <span class="tag tag-day">${b.day}</span>
-            <span class="tag tag-slot">${SLOT_LABELS[b.timeframe]}</span>
-            <span class="tag tag-desk">Desk ${b.deskNumber === 'any' ? '–' : b.deskNumber}</span>
+            <span class="tag tag-day">${escHtml(b.day)}</span>
+            <span class="tag tag-slot">${SLOT_LABELS[b.timeframe] ? escHtml(SLOT_LABELS[b.timeframe]) : ''}</span>
+            <span class="tag tag-desk">Desk ${b.deskNumber === 'any' ? '–' : escHtml(String(b.deskNumber))}</span>
             ${b.recurring ? '<span class="tag tag-rec">Recurring</span>' : ''}
           </div>
-          <div class="booking-id">ID: ${b.id}</div>
+          <div class="booking-id">ID: ${escHtml(b.id)}</div>
         </div>
         <div class="booking-actions">
-          ${!isPast ? `<button class="btn-cancel" data-id="${b.id}">Cancel</button>` : '<span style="font-size:12px;color:var(--text-muted)">Past</span>'}
+          ${!isPast ? `<button class="btn-cancel" data-id="${escHtml(b.id)}">Cancel</button>` : '<span style="font-size:12px;color:var(--text-muted)">Past</span>'}
         </div>`;
 
       bookingsList.appendChild(card);
